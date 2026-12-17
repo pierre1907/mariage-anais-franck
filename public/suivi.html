@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suivi des réponses · Anaïs & Franck</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0a3328;--em3:#1f7a5c;--rose:#f3d6cc;--blush:#fbf1ec;--gold:#c9965f;--ink:#1d2b25;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-variant-numeric:lining-nums;background:var(--blush);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;font-weight:300}
+header{background:var(--em);color:var(--blush);padding:28px 20px}
+header h1{font:600 clamp(28px,5vw,40px)/1.1 "Cormorant Garamond",serif;margin:0;color:#fff}
+header p{margin:4px 0 0;color:var(--rose)}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+.login{max-width:380px;margin:60px auto;background:#fff;padding:28px;border-radius:20px;text-align:center}
+input,select{font:16px Jost,sans-serif;padding:12px 14px;border:1px solid #dcc9bf;border-radius:12px;width:100%}
+button{font:500 14px Jost,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--em);background:var(--em);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--em)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:16px;padding:16px 18px}
+.kpi b{display:block;font:600 40px/1 "Cormorant Garamond",serif;color:var(--em)}
+.kpi.hl{background:var(--em);color:var(--rose)}.kpi.hl b{color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar input{flex:1 1 220px;width:auto}.bar select{width:auto}
+.card{background:#fff;border-radius:16px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #f0e4dd;vertical-align:top}
+th{font-weight:500;background:#fbf6f3;color:var(--em)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px}
+.oui{background:#dff0e8;color:#0f5a3f}.non{background:#f6dcd6;color:#8a2f22}
+td.msg{max-width:320px;color:#5a4a43;font-style:italic}
+.err{color:#a3342b;margin-top:10px}
+.x{background:none;border:0;color:#a3342b;padding:0 6px;min-height:auto;font-size:13px;text-decoration:underline}
+.empty{padding:40px;text-align:center;color:#7a6a62}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #f0e4dd}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;font-weight:500;color:var(--em)}.stack td:empty{display:none}}
+header{position:relative}
+#hdrUser{position:absolute;right:16px;top:14px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--rose)}
+#hdrUser button{min-height:38px;padding:6px 14px;background:#8a2f22;border-color:#e3b4ac}
+.exp{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.exp label{font-size:13px;color:var(--em);display:block;margin-bottom:4px;font-weight:400}
+.exp .d{flex:0 1 160px}.exp .d input{width:100%}
+.exp .go{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.exp small{flex-basis:100%;color:#7a6a62}
+h2.sec{font:600 28px/1.1 "Cormorant Garamond",serif;color:var(--em);margin:34px 0 12px}
+.panel{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.panel label{font-size:13px;color:var(--em);display:block;margin-bottom:4px}
+.panel input[type=number]{width:110px}
+.chk2{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer;margin:4px 0}.chk2 input{width:22px;height:22px;flex:none;margin-top:2px}
+.tb input.tn{font:600 20px "Cormorant Garamond",serif;color:var(--em);border:1px solid transparent;background:transparent;padding:4px 6px;min-width:0;flex:1}.tb input.tn:focus{border-color:#dcc9bf;background:#fff}
+.tb .cp{display:flex;gap:6px;align-items:center;font-size:13px;color:#7a6a62;margin-bottom:6px;flex-wrap:wrap}.tb .cp input[type=number]{width:62px;padding:6px 8px}
+.tb li{display:flex;gap:6px;align-items:center;padding:4px 0;border-top:1px dashed #f0e4dd;cursor:grab}.tb li span{flex:1}.tb li button{min-height:36px;min-width:36px;padding:2px 6px;font-size:15px;border-radius:10px;background:transparent;color:var(--em);border:1px solid #dcc9bf}
+.tb li select{width:auto;max-width:110px;padding:4px;font-size:13px;border-radius:8px}
+.tb.drop{outline:2px dashed var(--gold);background:#fbf6ee}.tb.res{background:#f6efe2}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.tb{border:1px solid #efdcd2;border-radius:14px;padding:12px 14px;background:#fffdfa}.tb h3{margin:0 0 6px;font:600 22px/1.1 "Cormorant Garamond",serif;color:var(--em);display:flex;justify-content:space-between;gap:8px}
+.tb h3 small{font:400 13px Jost,sans-serif;color:#7a6a62}.tb ul{margin:0;padding:0;list-style:none;font-size:14px}.tb li{padding:2px 0;overflow-wrap:anywhere}.tb li i{color:#8a5f35;font-style:normal;font-size:12px}
+.tb.full{border-color:#c9965f}.tb.over{border-color:#a3342b;background:#fdf1ee}
+.cote{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;background:#f3d6cc;color:#5a2f22;margin:1px 2px 1px 0}.cote.f{background:#dcebe4;color:#0f5a3f}.cote.b{background:#efe6d3;color:#6b4a1c}
+.lv{display:grid;gap:10px}.lv .e{background:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}.lv .e.off{opacity:.55}.lv .e p{margin:2px 0 0;font-style:italic;overflow-wrap:anywhere;white-space:pre-line}
+.lv .e .a{display:flex;gap:6px;align-items:center}
+@media(max-width:600px){#hdrUser{position:static;margin-bottom:10px;justify-content:space-between}}
+</style>
+</head>
+<body>
+<header><div id="hdrUser" hidden><b id="who2"></b><button type="button" id="logout2">Se déconnecter</button></div><h1 id="ttl">Anaïs &amp; Franck · Réponses</h1><p>Suivi des confirmations de présence · <a href="admin" id="adm" style="color:var(--rose)">Administration</a> · <a href="./" target="_blank" rel="noopener" style="color:var(--rose)">Voir l'invitation ↗</a></p></header>
+<main>
+  <form class="login" id="login">
+    <p>Connectez-vous pour voir les réponses.</p>
+    <input id="uid" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Identifiant" placeholder="Identifiant" style="margin-bottom:10px">
+    <input id="code" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe">
+    <div style="margin-top:14px"><button>Voir les réponses</button></div>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Rechercher un nom, un téléphone…" aria-label="Rechercher">
+      <select id="f" aria-label="Filtrer"><option value="">Toutes les réponses</option><option value="oui">Présents</option><option value="non">Absents</option></select>
+      <select id="fc" aria-label="Côté"><option value="">Tous les côtés</option><option value="anais">Côté Anaïs</option><option value="franck">Côté Franck</option></select>
+      <select id="fl" aria-label="Lien"><option value="">Tous les liens</option><option value="famille">Famille</option><option value="ami">Amis</option><option value="collegue">Collègues</option><option value="autre">Autres</option></select>
+      <button class="ghost" id="refresh" type="button">Actualiser</button>
+    </div>
+    <div class="exp" role="group" aria-label="Exporter">
+      <div class="d"><label for="d1">Du (reçu le)</label><input id="d1" type="date"></div>
+      <div class="d"><label for="d2">Au</label><input id="d2" type="date"></div>
+      <div class="go">
+        <button type="button" id="xpdf">PDF</button><button type="button" id="xxlsx" class="ghost">Excel (.xlsx)</button><button type="button" id="xcsv" class="ghost">CSV</button><button type="button" id="csv" class="ghost">Copier</button>
+      </div>
+      <small id="xinfo">Sans dates : toutes les réponses. Les exports respectent aussi la recherche et le filtre ci-dessus.</small>
+    </div>
+    <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>Côté · lien</th><th>Réponse</th><th>Pers.</th><th>Mairie</th><th>Réception</th><th>Place</th><th>Arrivé</th><th>Téléphone</th><th>Message</th><th>Reçu le</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    <p id="info" style="font-size:13px;color:#7a6a62"></p>
+
+    <h2 class="sec">Plan de table</h2>
+    <div class="panel">
+      <p style="margin-top:0">Les tables se remplissent selon le <b>côté</b> (Anaïs ou Franck) puis le <b>lien</b> (famille, amis, collègues, autres) : les invités d'un même groupe sont assis ensemble, et un foyer n'est jamais séparé. Glissez un invité vers une autre table, ou utilisez « Déplacer » sur téléphone : un invité déplacé à la main est verrouillé 🔒 et l'automatique ne le touche plus.</p>
+      <label class="chk2"><input type="checkbox" id="dyn"><span><b>Attribution dynamique</b> : chaque nouvelle réponse « oui » reçoit une table automatiquement ; une réponse « non » libère la place.</span></label>
+      <div class="row" style="margin-top:12px">
+        <div><label for="cap">Places par table (défaut)</label><input id="cap" type="number" min="1" max="50" value="10" inputmode="numeric"></div>
+        <div><label for="mode">Attribuer</label><select id="mode"><option value="">Compléter les foyers sans table</option><option value="recalc">Tout recalculer (hors verrouillés)</option></select></div>
+        <button type="button" id="auto">Attribuer les tables</button>
+        <button type="button" id="addT" class="ghost">+ Ajouter une table</button>
+        <button type="button" id="impBtn" class="ghost">Importer une liste d'invités</button>
+      </div>
+      <div class="err" id="aerr" role="status" style="color:#0f5a3f"></div>
+      <div id="imp" hidden style="margin-top:14px;border-top:1px solid #efdcd2;padding-top:14px">
+        <p style="margin:0 0 8px"><b>Importer des invités</b> (même s'ils n'ont pas encore répondu) pour leur attribuer une table. Collez les lignes depuis Excel ou choisissez un fichier CSV. Colonnes reconnues : <i>nom, téléphone, personnes, côté, lien, table</i> (la première ligne peut être un en-tête). Côté : Anaïs ou Franck. Lien : famille, ami, collègue, autre.</p>
+        <textarea id="impTxt" rows="5" aria-label="Liste à importer" placeholder="Awa Traoré&#9;0707070707&#9;2&#9;Anaïs&#9;famille" style="width:100%;font:15px Jost,sans-serif;padding:10px;border:1px solid #dcc9bf;border-radius:12px"></textarea>
+        <div class="row" style="margin-top:8px"><input id="impFile" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" aria-label="Fichier CSV" style="width:auto"><button type="button" id="impGo" class="ghost">Analyser</button></div>
+        <div id="impPrev" style="margin-top:10px;font-size:14px"></div>
+      </div>
+      <div class="tables" id="tables"></div>
+    </div>
+
+    <h2 class="sec">Accueil à l'entrée</h2>
+    <div class="panel">
+      <p style="margin-top:0">Un lien privé, sans connexion, pour l'équipe d'accueil : liste des invités avec « Arrivé » en un geste, recherche par nom et scan des codes QR. Sur un téléphone qui a ouvert ce lien une fois, scanner un code QR avec l'appareil photo affiche directement la fiche (nom, table, valider l'arrivée). <b>Ne le partagez qu'avec l'équipe d'accueil.</b></p>
+      <div class="row"><button type="button" id="accShow">Afficher le lien et son code QR</button></div>
+      <div id="acc" hidden style="margin-top:12px"><input id="accLink" readonly aria-label="Lien d'accueil" style="margin-bottom:10px"><div class="row"><button type="button" id="accCopy" class="ghost">Copier le lien</button><a href="#" id="accOpen" target="_blank" rel="noopener">Ouvrir ↗</a></div><div id="accQr" style="width:min(220px,70vw);margin-top:12px;padding:12px;background:#fff;border:1px solid #efdcd2;border-radius:14px"></div></div>
+    </div>
+
+    <h2 class="sec">Liste de cadeaux</h2>
+    <div class="panel">
+      <p style="margin-top:0">Ajoutez les magasins, puis les cadeaux qui s'y trouvent. Les invités réservent un cadeau (plus de doublon) et vont l'acheter dans le magasin. Chaque magasin a sa page avec les cadeaux encore disponibles : <b>/cadeaux/nom-du-magasin</b>. Pour montrer le bouton « Voir la liste de cadeaux » dans l'invitation, cochez-le dans l'administration (« Blocs à afficher »).</p>
+      <div class="row"><a href="cadeaux" target="_blank" rel="noopener"><button type="button" class="ghost">Voir la liste publique ↗</button></a></div>
+      <form id="stF" class="row" style="margin-top:12px"><div><label for="stN">Nouveau magasin</label><input id="stN" maxlength="60" placeholder="Ex. Carrefour Cocody"></div><div><label for="stA">Adresse</label><input id="stA" maxlength="120"></div><div><label for="stP">Téléphone</label><input id="stP" maxlength="30"></div><div><label for="stM">Lien Google Maps</label><input id="stM" maxlength="300" placeholder="https://…"></div><button>Ajouter le magasin</button></form>
+      <form id="itF" class="row" style="margin-top:12px"><div><label for="itS">Magasin</label><select id="itS"></select></div><div><label for="itT">Cadeau</label><input id="itT" maxlength="80" placeholder="Ex. Service de verres"></div><div><label for="itPr">Prix</label><input id="itPr" maxlength="30" placeholder="25 000 F"></div><div><label for="itQ">Quantité</label><input id="itQ" type="number" min="1" max="20" value="1" style="width:80px"></div><div><label for="itD">Détail</label><input id="itD" maxlength="200"></div><button>Ajouter le cadeau</button></form>
+      <div class="err" id="gerr" role="status"></div>
+      <div id="gifts" style="margin-top:12px"></div>
+    </div>
+
+    <h2 class="sec">Livre d'or</h2>
+    <div class="panel"><p style="margin-top:0">Les mots publiés par les invités. Masquez-en un pour le retirer de la page publique <a href="livre-d-or" target="_blank" rel="noopener">livre-d-or ↗</a>.</p><div class="row" style="margin-bottom:12px"><a href="livre-numerique" target="_blank" rel="noopener"><button type="button">Livre numérique + PDF ↗</button></a> <a href="album" target="_blank" rel="noopener"><button type="button" class="ghost">Album photos et vidéos ↗</button></a></div><div class="lv" id="lv"></div></div>
+  </div>
+</main>
+<script src="defaults.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem('afToken') || '', all = [], me = null;
+const H = () => ({ 'x-token': token });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = iso => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+async function load() {
+  const r = await fetch('api/rsvp', { headers: H() });
+  if (r.status === 401 || r.status === 403) { sessionStorage.removeItem('afToken'); token = ''; $('app').hidden = true; $('login').hidden = false; $('lerr').textContent = r.status === 403 ? "Ce compte n'a pas accès au suivi." : ''; return; }
+  all = await r.json();
+  $('login').hidden = true; $('app').hidden = false; await loadTset(); render(); loadLivre(); loadGifts();
+  if (!me) { const m = await fetch('api/me', { headers: H() }); if (m.ok) { me = await m.json(); $('who2').textContent = me.id + ' · ' + me.role; $('hdrUser').hidden = false; $('adm').hidden = !(me.can.includes('content') || me.can.includes('users')); } }
+}
+function latest() { // une ligne par invité : la réponse la plus récente (même nom + même téléphone)
+  const m = new Map(); for (const r of all) m.set((r.nom + '|' + r.tel).toLowerCase(), r); return [...m.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+const COTE = { anais: ['Anaïs', ''], franck: ['Franck', 'f'], 'les-deux': ['Les deux', 'b'] }, LIEN = { famille: 'Famille', ami: 'Ami(e)', collegue: 'Collègue', autre: 'Autre' };
+const tagsOf = r => (COTE[r.cote] ? `<span class="cote ${COTE[r.cote][1]}">${COTE[r.cote][0]}</span>` : '') + (LIEN[r.lien] ? `<span class="cote" style="background:#eee;color:#444">${LIEN[r.lien]}</span>` : '');
+function render() {
+  const list = latest(), oui = list.filter(r => r.presence === 'oui');
+  const sum = k => oui.filter(r => r[k]).reduce((s, r) => s + r.nombre, 0);
+  const k = [['Personnes attendues', oui.reduce((s, r) => s + r.nombre, 0), 'hl'], ['Réponses reçues', list.length], ['Présents (foyers)', oui.length], ['Absents', list.length - oui.length], ['À la mairie', sum('mairie')], ['À la réception', sum('reception')]];
+  const cn = (c, l) => oui.filter(r => r.cote === c && (!l || r.lien === l)).reduce((s, r) => s + r.nombre, 0);
+  k.push(['Côté Anaïs', cn('anais')], ['Côté Franck', cn('franck')], ['Famille', oui.filter(r => r.lien === 'famille').reduce((s, r) => s + r.nombre, 0)], ['Amis', oui.filter(r => r.lien === 'ami').reduce((s, r) => s + r.nombre, 0)], ['Collègues', oui.filter(r => r.lien === 'collegue').reduce((s, r) => s + r.nombre, 0)]);
+  $('kpis').innerHTML = k.map(([l, v, c]) => `<div class="kpi ${c || ''}"><b>${v}</b>${l}</div>`).join('');
+  const q = $('q').value.toLowerCase(), f = $('f').value;
+  const fc = $('fc').value, fl = $('fl').value;
+  const rows = list.filter(r => (!f || r.presence === f) && (!fc || r.cote === fc) && (!fl || r.lien === fl) && (!q || (r.nom + ' ' + r.tel + ' ' + r.message).toLowerCase().includes(q)));
+  $('rows').innerHTML = rows.length ? rows.map(r => `<tr><td><strong>${esc(r.nom)}</strong>${r.invite && r.invite !== r.nom ? `<br><small>lien : ${esc(r.invite)}</small>` : ''}</td><td data-l="Côté · lien">${tagsOf(r)}</td><td><span class="tag ${r.presence}">${r.presence === 'oui' ? 'Présent' : 'Absent'}</span></td><td>${r.nombre || ''}</td><td>${r.mairie ? 'Oui' : ''}</td><td>${r.reception ? 'Oui' : ''}</td><td data-l="Place">${r.presence === 'oui' ? `<input class="pl" data-id="${esc(r.id)}" value="${esc(r.place || '')}" maxlength="60" placeholder="ex. Table 4" aria-label="Place de ${esc(r.nom)}">` : ''}</td><td data-l="Arrivé">${r.presence === 'oui' ? `<input type="checkbox" class="ar" data-id="${esc(r.id)}" ${r.arrive ? 'checked' : ''} style="width:24px;height:24px" aria-label="Arrivé : ${esc(r.nom)}">` : ''}</td><td>${esc(r.tel)}</td><td class="msg">${esc(r.message)}</td><td>${fmt(r.date)}</td><td><button class="x" data-id="${esc(r.id)}">Supprimer</button></td></tr>`).join('') : '<tr><td colspan="12" class="empty">Aucune réponse pour le moment.</td></tr>';
+  drawTables();
+  $('info').textContent = `${all.length} envoi(s) au total. Si un invité répond plusieurs fois, seule sa dernière réponse est comptée.`;
+}
+$('login').addEventListener('submit', async e => {
+  e.preventDefault(); $('lerr').textContent = '';
+  try {
+    const r = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: $('uid').value.trim(), password: $('code').value }) });
+    const d = await r.json(); if (!r.ok) { $('lerr').textContent = d.error || 'Connexion refusée.'; return; }
+    token = d.token; sessionStorage.setItem('afToken', token); $('code').value = ''; await load();
+  } catch { $('lerr').textContent = 'Connexion impossible.'; }
+});
+$('q').addEventListener('input', render); for (const id of ['f', 'fc', 'fl']) $(id).addEventListener('change', render);
+$('refresh').addEventListener('click', load);
+const patch = body => fetch('api/rsvp', { method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify(body) });
+$('rows').addEventListener('change', async e => {
+  const t = e.target, r = all.find(x => x.id === t.dataset.id); if (!r) return;
+  if (t.classList.contains('pl')) { r.place = t.value.trim(); t.style.outline = (await patch({ id: r.id, place: r.place })).ok ? '2px solid #1f7a5c' : '2px solid #b3261e'; }
+  if (t.classList.contains('ar')) { r.arrive = t.checked; if (!(await patch({ id: r.id, arrive: t.checked })).ok) t.checked = !t.checked; }
+});
+let tset = { dynamic: false, capacity: 10, count: 0, tables: {} }, dragId = '';
+async function loadTset() { const r = await fetch('api/tables', { headers: H() }); if (r.ok) { tset = await r.json(); tset.tables = tset.tables || {}; $('dyn').checked = !!tset.dynamic; $('cap').value = tset.capacity || 10; } }
+let tsT = 0;
+function saveTset() { clearTimeout(tsT); tsT = setTimeout(async () => { const r = await fetch('api/tables', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify(tset) }); if (r.ok) { tset = await r.json(); await load(); } }, 500); }
+const tcap = n => (tset.tables[n] && +tset.tables[n].capacity) || tset.capacity || 10;
+const tname = n => (tset.tables[n] && tset.tables[n].name) || 'Table ' + n;
+function drawTables() {
+  const oui = latest().filter(r => r.presence === 'oui' && r.nombre > 0), g = new Map(), none = [];
+  for (const r of oui) { if (r.table) (g.get(r.table) || g.set(r.table, []).get(r.table)).push(r); else none.push(r); }
+  const nums = new Set([...g.keys(), ...Object.keys(tset.tables).map(Number), ...Array.from({ length: tset.count || 0 }, (_, i) => i + 1)]);
+  const box = $('tables'); box.textContent = ''; const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const order = [...nums].sort((a, b) => a - b);
+  const move = async (id, table) => { const r = await fetch('api/rsvp', { method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify({ id, table, lock: table ? true : false }) }); if (r.ok) await load(); };
+  const dropOn = (card, n) => { card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); card.addEventListener('dragleave', () => card.classList.remove('drop')); card.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (dragId) move(dragId, n); dragId = ''; }); };
+  const guestLi = r => { const li = el('li'); li.draggable = true; li.addEventListener('dragstart', e => { dragId = r.id; e.dataTransfer.setData('text/plain', r.id); });
+    const lock = el('button', '', r.lock ? '🔒' : '🔓'); lock.type = 'button'; lock.title = r.lock ? 'Verrouillé : l\'automatique ne le déplace pas' : 'Libre : l\'automatique peut le déplacer'; lock.setAttribute('aria-label', (r.lock ? 'Déverrouiller ' : 'Verrouiller ') + r.nom);
+    lock.onclick = async () => { await patchRow({ id: r.id, lock: !r.lock }); await load(); };
+    const t = el('span', '', r.nom + (r.nombre > 1 ? ' (' + r.nombre + ')' : '')); const sm = el('i', '', [COTE[r.cote] && COTE[r.cote][0], LIEN[r.lien]].filter(Boolean).join(' · ')); sm.style.cssText = 'color:#8a5f35;font-size:12px;font-style:normal;display:block'; t.append(sm);
+    const sel = el('select'); sel.setAttribute('aria-label', 'Déplacer ' + r.nom); sel.append(new Option('Déplacer…', '')); order.forEach(k => sel.append(new Option(tname(k), k))); sel.append(new Option('Sans table', '0')); sel.onchange = () => sel.value !== '' && move(r.id, +sel.value);
+    li.append(lock, t, sel); return li; };
+  const patchRow = body => fetch('api/rsvp', { method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify(body) });
+  for (const n of order) {
+    const list = g.get(n) || [], tot = list.reduce((s, r) => s + r.nombre, 0), cap = tcap(n), manual = !!(tset.tables[n] && tset.tables[n].manual);
+    const d = el('div', 'tb' + (tot > cap ? ' over' : tot === cap ? ' full' : '') + (manual ? ' res' : '')), h = el('h3');
+    const nm = el('input', 'tn'); nm.value = tname(n); nm.maxLength = 40; nm.setAttribute('aria-label', 'Nom de la table ' + n); nm.onchange = () => { const v = nm.value.trim(); tset.tables[n] = Object.assign({}, tset.tables[n], { name: v && v !== 'Table ' + n ? v : undefined }); saveTset(); };
+    h.append(nm, el('small', '', tot + ' / ' + cap)); d.append(h);
+    const cp = el('div', 'cp'); const ci = el('input'); ci.type = 'number'; ci.min = 1; ci.max = 50; ci.value = cap; ci.setAttribute('aria-label', 'Places de la table ' + n); ci.onchange = () => { tset.tables[n] = Object.assign({}, tset.tables[n], { capacity: +ci.value }); saveTset(); };
+    const mn = el('input'); mn.type = 'checkbox'; mn.checked = manual; mn.style.cssText = 'width:20px;height:20px'; mn.onchange = () => { tset.tables[n] = Object.assign({}, tset.tables[n], { manual: mn.checked }); saveTset(); };
+    const ml = el('label', '', ''); ml.style.cssText = 'display:flex;gap:6px;align-items:center;margin:0'; ml.append(mn, document.createTextNode('Réservée (manuel)')); cp.append(document.createTextNode('Places'), ci, ml); d.append(cp);
+    const ul = el('ul'); list.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).forEach(r => ul.append(guestLi(r))); d.append(ul); dropOn(d, n); box.append(d);
+  }
+  if (none.length) { const d = el('div', 'tb'), h = el('h3'); h.append(el('span', '', 'Sans table'), el('small', '', none.reduce((s, r) => s + r.nombre, 0) + ' pers.')); d.append(h); const ul = el('ul'); none.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).forEach(r => { const li = guestLi(r); if (r.place) li.firstChild.nextSibling.append(Object.assign(el('i', '', 'place : ' + r.place), { style: 'font-style:normal;font-size:12px;color:#7a6a62;display:block' })); ul.append(li); }); d.append(ul); dropOn(d, 0); box.append(d); }
+  if (!box.children.length) box.innerHTML = '<p class="empty">Aucun invité présent pour le moment.</p>';
+}
+$('cap').addEventListener('change', () => { tset.capacity = Math.min(50, Math.max(1, parseInt($('cap').value) || 10)); saveTset(); });
+$('dyn').addEventListener('change', () => { tset.dynamic = $('dyn').checked; saveTset(); $('aerr').style.color = '#0f5a3f'; $('aerr').textContent = tset.dynamic ? 'Attribution dynamique activée : les foyers sans table sont placés maintenant.' : 'Attribution dynamique désactivée.'; });
+$('addT').addEventListener('click', () => { const used = Math.max(0, ...latest().map(r => r.table || 0), tset.count || 0, ...Object.keys(tset.tables).map(Number)); tset.count = used + 1; saveTset(); });
+$('auto').addEventListener('click', async () => {
+  const b = $('auto'), recalc = $('mode').value === 'recalc';
+  if (recalc && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmer : tout recalculer ?'; return; }
+  b.dataset.sure = ''; b.textContent = 'Attribuer les tables'; b.disabled = true;
+  try { const r = await fetch('api/tables/auto', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify({ capacity: parseInt($('cap').value) || 10, recalc }) });
+    const d = await r.json(); $('aerr').style.color = r.ok ? '#0f5a3f' : '#a3342b'; $('aerr').textContent = r.ok ? `${d.changed} invité(s) placé(s) sur ${d.tables} table(s).` : (d.error || 'Échec'); if (r.ok) await load(); } catch { $('aerr').textContent = 'Échec de la connexion.'; }
+  b.disabled = false;
+});
+$('mode').addEventListener('change', () => { $('auto').dataset.sure = ''; $('auto').textContent = 'Attribuer les tables'; });
+/* ----- import d'une liste d'invités ----- */
+$('impBtn').addEventListener('click', () => { $('imp').hidden = !$('imp').hidden; });
+$('impFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('impTxt').value = await f.text(); e.target.value = ''; analyse(); });
+const unacc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const mapCote = v => { v = unacc(v); return /^(a|anais|mariee|epouse|elle)/.test(v) ? 'anais' : /^(f|franck|marie$|epoux|lui)/.test(v) ? 'franck' : ''; };
+const mapLien = v => { v = unacc(v); return /fam|parent|cousin|oncle|tante|frere|soeur/.test(v) ? 'famille' : /ami/.test(v) ? 'ami' : /coll|travail|boulot/.test(v) ? 'collegue' : v ? 'autre' : ''; };
+let impRows = [];
+function analyse() {
+  const txt = $('impTxt').value.replace(/\r/g, '').split('\n').filter(l => l.trim()); const prev = $('impPrev'); prev.textContent = ''; impRows = [];
+  if (!txt.length) { prev.textContent = 'Rien à analyser.'; return; }
+  const sep = txt[0].includes('\t') ? '\t' : txt[0].includes(';') ? ';' : ',';
+  const split = l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''));
+  let head = split(txt[0]).map(unacc), col = { nom: 0, tel: 1, nombre: 2, cote: 3, lien: 4, table: 5 }, start = 0;
+  if (head.some(h => /^(nom|name|invite)/.test(h))) { start = 1; col = {}; head.forEach((h, i) => { if (/^(nom|name|invite)/.test(h)) col.nom ??= i; else if (/tel|phone|whatsapp|num/.test(h) && !/nombre/.test(h)) col.tel ??= i; else if (/nombre|pers|place|pax/.test(h)) col.nombre ??= i; else if (/cote|part|de la part/.test(h)) col.cote ??= i; else if (/lien|type|categ|relation/.test(h)) col.lien ??= i; else if (/table/.test(h)) col.table ??= i; }); }
+  for (const l of txt.slice(start)) { const c = split(l), g = k => col[k] != null ? c[col[k]] || '' : ''; const nom = g('nom'); if (!nom) continue; impRows.push({ nom, tel: g('tel'), nombre: parseInt(g('nombre')) || 1, cote: mapCote(g('cote')), lien: mapLien(g('lien')), table: g('table') }); }
+  const nb = impRows.reduce((s, r) => s + r.nombre, 0), noCat = impRows.filter(r => !r.cote || !r.lien).length;
+  prev.append(document.createTextNode(`${impRows.length} invité(s) reconnu(s), ${nb} personne(s).` + (noCat ? ` ${noCat} sans côté ou sans lien (ils seront placés en dernier).` : '') + ' '));
+  if (impRows.length) { const go = document.createElement('button'); go.type = 'button'; go.textContent = 'Importer ' + impRows.length + ' invité(s)'; go.onclick = doImport; prev.append(go);
+    const ul = document.createElement('div'); ul.style.cssText = 'margin-top:8px;max-height:160px;overflow:auto;color:#5a4a43'; ul.textContent = impRows.slice(0, 30).map(r => `${r.nom} · ${r.nombre} pers. · ${(COTE[r.cote] || ['?'])[0]} · ${LIEN[r.lien] || '?'}`).join('\n') + (impRows.length > 30 ? '\n…' : ''); ul.style.whiteSpace = 'pre-line'; prev.append(ul); }
+}
+$('impGo').addEventListener('click', analyse);
+async function doImport() {
+  const r = await fetch('api/guests/import', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify({ rows: impRows }) }); const d = await r.json().catch(() => ({}));
+  $('impPrev').textContent = r.ok ? `${d.added} invité(s) importé(s).` + (d.skipped && d.skipped.length ? ` Ignorés (${d.skipped.length}) : ` + d.skipped.slice(0, 8).map(x => x.nom + ' (' + x.why + ')').join(', ') : '') : (d.error || 'Import impossible.');
+  if (r.ok) { $('impTxt').value = ''; impRows = []; await load(); }
+}
+$('accShow').addEventListener('click', async () => {
+  const r = await fetch('api/accueil/cle', { headers: H() }); if (!r.ok) return; const { key } = await r.json();
+  const link = location.origin + '/accueil?k=' + encodeURIComponent(key); $('acc').hidden = false; $('accLink').value = link; $('accOpen').href = link;
+  const q = qrcode(0, 'M'); q.addData(link); q.make(); $('accQr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  $('accCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); $('accCopy').textContent = 'Copié !'; } catch { $('accLink').select(); } };
+});
+let wish = { stores: [], items: [] };
+const gpost = async body => { const r = await fetch('api/cadeaux/admin', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify(body) }); const d = await r.json().catch(() => ({})); $('gerr').textContent = r.ok ? '' : (d.error || 'Échec'); if (r.ok) { wish = d; drawGifts(); } return r.ok; };
+async function loadGifts() { const r = await fetch('api/cadeaux/admin', { headers: H() }); if (r.ok) { wish = await r.json(); drawGifts(); } }
+const ST = { dispo: 'Disponible', reserve: 'Réservé', achete: 'Acheté' };
+function drawGifts() {
+  const sel = $('itS'), keep = sel.value; sel.textContent = ''; wish.stores.forEach(s => sel.append(new Option(s.name, s.id))); if (keep) sel.value = keep;
+  const box = $('gifts'); box.textContent = ''; const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  if (!wish.stores.length) { box.append(el('p', 'empty', 'Aucun magasin pour le moment.')); return; }
+  for (const st of wish.stores) {
+    const c = el('div', 'tb'); c.style.marginBottom = '12px'; const h = el('h3'); h.append(el('span', '', st.name)); const a = el('a', '', '/cadeaux/' + st.slug); a.href = 'cadeaux/' + st.slug; a.target = '_blank'; a.rel = 'noopener'; a.style.fontSize = '13px'; h.append(a);
+    const del = el('button', 'x', 'Supprimer le magasin'); del.type = 'button'; del.onclick = () => { if (del.dataset.ok) gpost({ op: 'delStore', id: st.id }); else { del.dataset.ok = 1; del.textContent = 'Confirmer ? (supprime ses cadeaux)'; } }; h.append(del); c.append(h);
+    const items = wish.items.filter(i => i.store === st.id); if (!items.length) c.append(el('p', 'empty', 'Aucun cadeau.'));
+    const ul = el('ul'); for (const i of items) { const li = el('li'); li.style.cursor = 'default'; const t = el('span', '', i.title + (i.price ? ' · ' + i.price : '')); const sm = el('i', '', ST[i.status] + (i.by ? ' · ' + i.by + ' · code ' + (i.code || '') : '')); sm.style.cssText = 'display:block;font-style:normal;font-size:12px;color:' + (i.status === 'dispo' ? '#0f5a3f' : '#8a5f35'); t.append(sm); li.append(t);
+      const sel2 = el('select'); sel2.setAttribute('aria-label', 'Statut de ' + i.title); for (const k of Object.keys(ST)) sel2.append(new Option(ST[k], k)); sel2.value = i.status; sel2.onchange = () => gpost({ op: 'setStatus', id: i.id, status: sel2.value });
+      const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Supprimer ' + i.title); x.onclick = () => { if (x.dataset.ok) gpost({ op: 'delItem', id: i.id }); else { x.dataset.ok = 1; x.textContent = '?'; } }; li.append(sel2, x); ul.append(li); } c.append(ul); box.append(c);
+  }
+}
+$('stF').addEventListener('submit', async e => { e.preventDefault(); if (await gpost({ op: 'addStore', name: $('stN').value, address: $('stA').value, phone: $('stP').value, maps: $('stM').value })) { for (const id of ['stN', 'stA', 'stP', 'stM']) $(id).value = ''; } });
+$('itF').addEventListener('submit', async e => { e.preventDefault(); if (await gpost({ op: 'addItem', store: $('itS').value, title: $('itT').value, price: $('itPr').value, qty: $('itQ').value, desc: $('itD').value })) { for (const id of ['itT', 'itPr', 'itD']) $(id).value = ''; $('itQ').value = 1; } });
+async function loadLivre() {
+  const r = await fetch('api/livre/all', { headers: H() }); if (!r.ok) return; const l = await r.json(), box = $('lv'); box.textContent = '';
+  if (!l.length) { box.innerHTML = '<p class="empty">Aucun mot pour le moment.</p>'; return; }
+  for (const e of l) { const d = document.createElement('div'); d.className = 'e' + (e.visible ? '' : ' off'); d.innerHTML = `<div style="flex:1 1 260px"><b>${esc(e.nom)}</b> <small>${fmt(e.date)}${e.visible ? '' : ' · masqué'}</small><p>${esc(e.message)}</p>${(e.medias || []).map(m => `<a href="${esc(m.url)}" target="_blank" rel="noopener">${m.type === 'video' ? '▶ vidéo' : '🖼 photo'}</a>`).join(' · ')}</div><div class="a"><button class="ghost" data-v="${esc(e.id)}">${e.visible ? 'Masquer' : 'Afficher'}</button><button class="x" data-d="${esc(e.id)}">Supprimer</button></div>`; box.append(d); }
+}
+let lpend = null;
+$('lv').addEventListener('click', async e => {
+  const v = e.target.closest('[data-v]'), d = e.target.closest('[data-d]');
+  if (v) { const cur = v.textContent === 'Masquer'; await fetch('api/livre', { method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json' }, H()), body: JSON.stringify({ id: v.dataset.v, visible: !cur }) }); loadLivre(); }
+  if (d) { if (lpend !== d) { if (lpend) lpend.textContent = 'Supprimer'; lpend = d; d.textContent = 'Confirmer ?'; return; } lpend = null; await fetch('api/livre?id=' + encodeURIComponent(d.dataset.d), { method: 'DELETE', headers: H() }); loadLivre(); }
+});
+let pending = null;
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('.x'); if (!b) return;
+  if (pending !== b) { if (pending) pending.textContent = 'Supprimer'; pending = b; b.textContent = 'Confirmer ?'; return; }
+  pending = null;
+  await fetch('api/rsvp?id=' + encodeURIComponent(b.dataset.id), { method: 'DELETE', headers: H() }); load();
+});
+$('logout2').addEventListener('click', async () => { await fetch('api/logout', { method: 'POST', headers: H() }); sessionStorage.removeItem('afToken'); location.reload(); });
+
+/* ===== Exports : lignes visibles (recherche + filtre) et plage de dates ===== */
+const HEAD = ['Nom', 'Réponse', 'Personnes', 'Mairie', 'Réception', 'Place', 'Côté', 'Lien', 'Téléphone', 'Message', 'Reçu le'];
+const fmtFull = iso => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+function exportRows() {
+  const q = $('q').value.toLowerCase(), f = $('f').value, fc = $('fc').value, fl = $('fl').value, d1 = $('d1').value, d2 = $('d2').value;
+  const t1 = d1 ? new Date(d1 + 'T00:00:00').getTime() : -Infinity, t2 = d2 ? new Date(d2 + 'T23:59:59.999').getTime() : Infinity;
+  return latest().filter(r => (!f || r.presence === f) && (!fc || r.cote === fc) && (!fl || r.lien === fl) && (!q || (r.nom + ' ' + r.tel + ' ' + r.message).toLowerCase().includes(q)) && new Date(r.date).getTime() >= t1 && new Date(r.date).getTime() <= t2)
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+    .map(r => [r.nom, r.presence === 'oui' ? 'Présent' : 'Absent', r.nombre || 0, r.mairie ? 'Oui' : '', r.reception ? 'Oui' : '', r.place || '', (COTE[r.cote] || [''])[0], LIEN[r.lien] || '', r.tel, r.message, fmtFull(r.date)]);
+}
+const periode = () => { const a = $('d1').value, b = $('d2').value; return a || b ? `Reçues ${a ? 'du ' + a.split('-').reverse().join('/') : ''} ${b ? 'au ' + b.split('-').reverse().join('/') : ''}`.replace(/\s+/g, ' ').trim() : 'Toutes les réponses'; };
+const stamp = () => new Date().toISOString().slice(0, 10);
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function done(btn, txt) { const o = btn.dataset.o || (btn.dataset.o = btn.textContent); btn.textContent = txt; setTimeout(() => btn.textContent = o, 2000); }
+const withRows = (btn, fn) => { const rows = exportRows(); if (!rows.length) { done(btn, 'Rien à exporter'); return; } fn(rows); };
+const tot = rows => rows.reduce((s, r) => s + r[2], 0);
+
+$('xcsv').addEventListener('click', e => withRows(e.target, rows => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  download(new Blob(['﻿' + [HEAD, ...rows].map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `reponses-anais-franck-${stamp()}.csv`);
+}));
+$('csv').addEventListener('click', async e => withRows(e.target, async rows => {
+  try { await navigator.clipboard.writeText([HEAD, ...rows].map(r => r.join('\t')).join('\n')); done(e.target, 'Copié !'); } catch { done(e.target, 'Copie impossible'); }
+}));
+
+/* --- XLSX minimal (zip « stored » + XML), sans bibliothèque --- */
+const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = n => [n & 255, n >> 8 & 255], u32 = n => [n & 255, n >> 8 & 255, n >> 16 & 255, n >>> 24 & 255];
+  for (const [name, text] of files) {
+    const nm = enc.encode(name), data = enc.encode(text), c = crc32(data);
+    const lh = new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nm.length), 0, 0]);
+    parts.push(lh, nm, data);
+    cen.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0, 20, 0, 0, 8, 0, 0, 0, 0, 0x21, 0, ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nm.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nm);
+    off += lh.length + nm.length + data.length;
+  }
+  const cl = cen.reduce((s, x) => s + x.length, 0), n = files.length;
+  return new Blob([...parts, ...cen, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(n), ...u16(n), ...u32(cl), ...u32(off), 0, 0])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const xe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+const col = i => String.fromCharCode(65 + i);
+$('xxlsx').addEventListener('click', e => withRows(e.target, rows => {
+  const widths = [28, 11, 11, 9, 11, 14, 11, 12, 18, 50, 18];
+  const cell = (v, i, r, hd) => typeof v === 'number' ? `<c r="${col(i)}${r}"><v>${v}</v></c>` : `<c r="${col(i)}${r}" t="inlineStr"${hd ? ' s="1"' : ''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  const all = [HEAD, ...rows]; const sd = all.map((row, ri) => `<row r="${ri + 1}">${row.map((v, i) => cell(v, i, ri + 1, ri === 0)).join('')}</row>`).join('');
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:K${all.length}"/></worksheet>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A3328"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`;
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  download(zip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="Réponses" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles], ['xl/worksheets/sheet1.xml', sheet]
+  ]), `reponses-anais-franck-${stamp()}.xlsx`);
+}));
+
+/* --- PDF (A4 paysage, Helvetica, pagination automatique), sans bibliothèque --- */
+const W1252 = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136, '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155, 'œ': 156, 'ž': 158, 'Ÿ': 159 };
+const wchar = ch => { const c = ch.charCodeAt(0); return c < 256 ? c : (W1252[ch] || 63); };
+const pdfStr = s => { let o = ''; for (const ch of String(s).replace(/[  ]/g, ' ')) { const c = wchar(ch); o += c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : (c < 32 ? ' ' : String.fromCharCode(c)); } return o; };
+// largeurs Helvetica (1/1000 em) pour ASCII 32..126 ; accents ≈ lettre de base
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const base = ch => { const n = ch.normalize('NFD').charAt(0); return n; };
+const tw = (s, size) => { let w = 0; for (const ch of s) { const c = base(ch).charCodeAt(0); w += (c >= 32 && c <= 126 ? HW[c - 32] : 556); } return w * size / 1000; };
+function wrap(text, width, size) {
+  const out = []; for (const para of String(text).split(/\n/)) {
+    let line = ''; for (const word of para.split(/\s+/)) {
+      let w = word; if (!w) continue;
+      while (tw(w, size) > width) { let k = w.length; while (k > 1 && tw(w.slice(0, k), size) > width) k--; if (line) { out.push(line); line = ''; } out.push(w.slice(0, k)); w = w.slice(k); }
+      const t = line ? line + ' ' + w : w; if (tw(t, size) <= width) line = t; else { out.push(line); line = w; }
+    } out.push(line);
+  } return out.length ? out : [''];
+}
+$('xpdf').addEventListener('click', e => withRows(e.target, rows => {
+  const PW = 842, PH = 595, M = 36, cw = [118, 44, 42, 40, 46, 52, 48, 56, 82, 160, 68], size = 9, lh = 11.5, pad = 4;
+  const sum = (k) => rows.filter(r => r[k] === 'Oui').reduce((s, r) => s + r[2], 0);
+  const pres = rows.filter(r => r[1] === 'Présent');
+  const title = ($('ttl').textContent.replace(' · Réponses', '') || 'Anaïs & Franck');
+  const pages = []; let cur = null, y = 0;
+  const colX = cw.reduce((a, w, i) => (a.push(i ? a[i - 1] + cw[i - 1] : M), a), []);
+  const txt = (x, yy, t, f = 'F1', sz = size, col = '0 0 0') => `BT /${f} ${sz} Tf ${col} rg 1 0 0 1 ${x.toFixed(1)} ${(PH - yy).toFixed(1)} Tm (${pdfStr(t)}) Tj ET\n`;
+  const header = () => { let c = `0.039 0.2 0.157 rg ${M} ${PH - y - 16} ${PW - 2 * M} 18 re f\n`; HEAD.forEach((h, i) => c += txt(colX[i] + pad, y + 11, h, 'F2', 9, '1 1 1')); cur.push(c); y += 18; };
+  const newPage = first => { cur = []; pages.push(cur); y = M; if (first) { cur.push(txt(M, y + 14, title + ' · Liste des réponses', 'F2', 17, '0.039 0.2 0.157')); y += 22; cur.push(txt(M, y + 9, periode() + ' · imprimé le ' + new Date().toLocaleDateString('fr-FR'), 'F1', 9, '0.4 0.35 0.3')); y += 14;
+    cur.push(txt(M, y + 9, `${rows.length} invité(s) · ${pres.length} présent(s) · ${tot(pres)} personne(s) attendue(s) · mairie : ${sum(3)} · réception : ${sum(4)}`, 'F2', 10)); y += 20; } header(); };
+  newPage(true);
+  rows.forEach((r, ri) => {
+    const cells = r.map((v, i) => wrap(i === 2 ? (r[1] === 'Présent' ? String(v) : '') : v, cw[i] - 2 * pad, size));
+    const n = Math.max(...cells.map(c => c.length)), h = n * lh + 2 * pad - 2;
+    if (y + h > PH - M - 14) newPage(false);
+    let c = ri % 2 ? `0.985 0.965 0.95 rg ${M} ${PH - y - h} ${PW - 2 * M} ${h} re f\n` : '';
+    cells.forEach((lines, i) => lines.forEach((l, k) => c += txt(colX[i] + pad, y + pad + 7 + k * lh, l, i === 0 ? 'F2' : 'F1', size, r[1] === 'Absent' && i === 1 ? '0.54 0.18 0.13' : '0 0 0')));
+    c += `0.9 0.84 0.8 RG 0.4 w ${M} ${PH - y - h} m ${PW - M} ${PH - y - h} l S\n`; cur.push(c); y += h;
+  });
+  // objets PDF
+  const objs = []; const add = s => objs.push(s) && objs.length;
+  add('<< /Type /Catalog /Pages 2 0 R >>'); add('PAGES');
+  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'); add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const kids = [];
+  pages.forEach((p, i) => { const body = p.join('') + txt(PW - M - 60, PH - 18, `Page ${i + 1} / ${pages.length}`, 'F1', 8, '0.4 0.35 0.3');
+    const cid = add(`<< /Length ${body.length} >>\nstream\n${body}endstream`); const pid = add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`); kids.push(pid + ' 0 R'); });
+  objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+  let out = '%PDF-1.4\n', offs = []; objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xr = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+  download(new Blob([bytes], { type: 'application/pdf' }), `reponses-anais-franck-${stamp()}.pdf`);
+}));
+if (token) load().catch(() => {});
+fetch('api/config').then(r => r.json()).then(c => { const d = window.DEF || {}; $('ttl').textContent = `${c.bride || d.bride} & ${c.groom || d.groom} · Réponses`; }).catch(() => {});
+}
+</script>
+</body>
+</html>

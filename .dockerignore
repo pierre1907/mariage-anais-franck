@@ -1,0 +1,6 @@
+data/
+.env
+design/
+docs/
+*.md
+.git

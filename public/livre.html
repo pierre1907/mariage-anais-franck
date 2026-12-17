@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livre d'or · Anaïs &amp; Franck</title>
+<meta name="description" content="Le livre d'or numérique d'Anaïs & Franck : laissez-leur un mot doux.">
+<meta name="theme-color" content="#0a3328">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0a3328;--em2:#0f4a39;--rose:#f3d6cc;--blush:#fbf1ec;--gold:#c9965f;--gold2:#e8c39a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--em);color:var(--blush);font:17px/1.6 Jost,system-ui,sans-serif;font-weight:300;overflow-x:hidden}
+a{color:inherit}
+header{text-align:center;padding:calc(56px + env(safe-area-inset-top)) 20px 36px;background:radial-gradient(120% 90% at 50% 0,#14604a 0,var(--em) 70%)}
+.k{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+.s{font:400 clamp(54px,16vw,92px)/1.1 "Pinyon Script",cursive;color:var(--gold2);margin:8px 0 0}
+h1{font:italic 500 clamp(26px,7vw,38px)/1.2 "Cormorant Garamond",serif;margin:6px 0 0;color:var(--blush)}
+.sub{max-width:520px;margin:14px auto 0;color:var(--rose)}
+.orn{display:flex;align-items:center;gap:14px;justify-content:center;margin:22px auto 0;color:var(--gold)}.orn i{height:1px;width:70px;background:var(--gold);opacity:.7}
+main{max-width:1000px;margin:0 auto;padding:8px 16px calc(80px + env(safe-area-inset-bottom))}
+.wall{columns:2 280px;column-gap:18px}
+.note{break-inside:avoid;margin:0 0 18px;background:var(--blush);color:var(--em);border-radius:22px;padding:26px 22px 20px;position:relative;box-shadow:0 22px 40px -28px #000;border:1px solid var(--gold2);opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.note.in{opacity:1;transform:none}
+.note::before{content:"\201C";position:absolute;top:-6px;left:16px;font:600 84px/1 "Cormorant Garamond",serif;color:var(--gold);opacity:.55}
+.note:nth-child(3n+2){background:var(--rose)}
+.note p{margin:12px 0 14px;font:italic 500 21px/1.45 "Cormorant Garamond",serif;overflow-wrap:anywhere;white-space:pre-line}
+.note .by{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid rgba(201,150,95,.5);padding-top:10px;font-size:14px}
+.note .by b{font-weight:500;letter-spacing:.04em;overflow-wrap:anywhere}.note .by span{color:#8a5f35;font-size:13px;white-space:nowrap}
+.empty{text-align:center;color:var(--rose);padding:30px 0;font:italic 500 22px "Cormorant Garamond",serif}
+.write{max-width:640px;margin:0 auto 44px;background:var(--blush);color:var(--em);border-radius:28px;padding:clamp(24px,5vw,40px);border:1px solid var(--gold);box-shadow:0 30px 60px -34px #000;position:relative}
+.write::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold2);border-radius:21px;pointer-events:none}
+.write h2{font:600 32px/1.1 "Cormorant Garamond",serif;margin:0 0 4px;text-align:center}
+.write label{display:block;margin:16px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#8a5f35}
+.write input,.write textarea{width:100%;font:16px Jost,sans-serif;padding:14px;border:1px solid #dcc9bf;border-radius:14px;background:#fff;color:var(--em)}
+.write textarea{min-height:130px;resize:vertical}
+.write input:focus,.write textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 30px;border-radius:999px;border:1px solid var(--em);background:var(--em);color:var(--blush);font:500 14px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6}.btn.ghost{background:transparent;color:var(--gold2);border-color:var(--gold)}
+.msg{text-align:center;margin-top:12px;min-height:1.4em}.ok{color:#0f5a3f}.bad{color:#a3342b}
+.ph{display:grid;gap:6px;margin:12px 0 4px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.ph.one{grid-template-columns:1fr}
+.ph button{padding:0;border:0;background:#0001;border-radius:12px;overflow:hidden;cursor:zoom-in;display:block;aspect-ratio:4/3}.ph.one button{aspect-ratio:auto}
+.ph img,.ph video{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;background:#000}.ph.one img{height:auto;max-height:420px}
+.ph video{aspect-ratio:16/10;object-fit:contain}
+.pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.pick .btn{min-height:46px;padding:10px 20px;background:transparent;color:var(--em);border-color:var(--gold)}
+.pick small{color:#7a6a62;flex:1 1 180px}
+.prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prev div{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:#0a332822}
+.prev img,.prev video{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:2px;right:2px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;cursor:pointer}
+.lb{position:fixed;inset:0;background:#000d;z-index:50;display:grid;place-items:center;padding:16px}.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:92svh;border-radius:12px}
+.lb button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--em);color:#fff;font-size:22px;cursor:pointer}
+.back{text-align:center;margin-top:36px}
+footer{text-align:center;padding:0 20px calc(30px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.1em;opacity:.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.note{opacity:1;transform:none}}
+</style></head><body>
+<header>
+  <div class="k">Livre d'or</div>
+  <div class="s">Anaïs &amp; Franck</div>
+  <h1>Vos mots d'or, pour toujours</h1>
+  <p class="sub">Un souvenir, un vœu, un sourire : laissez aux mariés quelques mots qu'ils garderont toute leur vie.</p>
+  <div class="orn"><i></i>✦<i></i></div>
+</header>
+<main>
+  <form class="write" id="form" novalidate>
+    <h2>Écrire dans le livre d'or</h2>
+    <label for="nom">Votre nom</label><input id="nom" maxlength="80" autocomplete="name" required>
+    <label for="mot">Votre mot</label><textarea id="mot" maxlength="600"></textarea>
+    <div class="pick"><label class="btn" for="files" style="margin:0;letter-spacing:.1em">+ Photos ou vidéo</label><input id="files" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden><small>Jusqu'à 4 photos, ou 1 vidéo (40 Mo max).</small></div>
+    <div class="prev" id="prev"></div>
+    <div style="text-align:center;margin-top:20px"><button class="btn" id="send" type="submit">Signer le livre d'or</button></div>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+  <section class="wall" id="wall" aria-label="Mots laissés par les invités"></section>
+  <div class="back"><a class="btn ghost" href="album">Album photos et vidéos</a> <a class="btn ghost" href="livre-numerique">Livre numérique</a> <a class="btn ghost" href="./">← Invitation</a></div>
+</main>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Photo"><button type="button" id="lbx" aria-label="Fermer">✕</button><img id="lbi" alt=""></div>
+<footer>Invitation réalisée par Yook Africa</footer>
+<script>
+const $ = id => document.getElementById(id), wall = $('wall');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 }) : null;
+const fmt = iso => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+function draw(list) {
+  wall.textContent = '';
+  if (!list.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Soyez la première personne à signer le livre d\'or.'; wall.append(p); return; }
+  list.forEach(e => {
+    const a = document.createElement('article'); a.className = 'note';
+    const p = document.createElement('p'); p.textContent = e.message;
+    const by = document.createElement('div'); by.className = 'by'; const b = document.createElement('b'); b.textContent = e.nom; const d = document.createElement('span'); d.textContent = fmt(e.date); by.append(b, d);
+    if (e.message) a.append(p);
+    const ms = (e.medias || []).filter(m => /^livre-media\/[a-f0-9]{16}\.\w+$/.test(m.url));
+    if (ms.length) { const g = document.createElement('div'); g.className = 'ph' + (ms.length === 1 ? ' one' : '');
+      for (const m of ms) { if (m.type === 'video') { const v = document.createElement('video'); v.src = m.url; v.controls = true; v.preload = 'metadata'; v.playsInline = true; g.append(v); }
+        else { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Agrandir la photo'); const im = document.createElement('img'); im.src = m.url; im.loading = 'lazy'; im.alt = 'Photo de ' + e.nom; b.append(im); b.onclick = () => { $('lbi').src = m.url; $('lb').hidden = false; }; g.append(b); } }
+      a.append(g); }
+    a.append(by); wall.append(a); if (io && !reduce) io.observe(a); else a.classList.add('in');
+  });
+}
+/* Photos / vidéo à joindre */
+let picked = [];
+const MAXV = 40e6;
+function showPrev() { const box = $('prev'); box.textContent = ''; picked.forEach((f, i) => { const d = document.createElement('div'); const el = document.createElement(f.type.startsWith('video/') ? 'video' : 'img'); el.src = URL.createObjectURL(f); if (el.tagName === 'VIDEO') el.muted = true;
+  const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Retirer'); x.onclick = () => { picked.splice(i, 1); showPrev(); }; d.append(el, x); box.append(d); }); }
+$('files').addEventListener('change', e => { const m = $('msg'); m.className = 'msg bad'; m.textContent = '';
+  for (const f of e.target.files) {
+    const vid = f.type.startsWith('video/'), img = f.type.startsWith('image/');
+    if (!vid && !img) { m.textContent = 'Format non accepté.'; continue; }
+    if (vid && f.size > MAXV) { m.textContent = 'Vidéo trop lourde (40 Mo maximum).'; continue; }
+    if (vid && picked.some(p => p.type.startsWith('video/')) || vid && picked.length || img && picked.some(p => p.type.startsWith('video/'))) { m.textContent = 'Une vidéo se publie seule, sans photo.'; continue; }
+    if (picked.length >= 4) { m.textContent = '4 photos maximum.'; continue; }
+    picked.push(f); }
+  e.target.value = ''; showPrev(); });
+function shrink(f) { return new Promise(res => { const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.toBlob(b => { URL.revokeObjectURL(u); res(b || f); }, 'image/jpeg', .85); }; im.onerror = () => { URL.revokeObjectURL(u); res(['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ? f : new Blob([], { type: 'image/jpeg' })); }; im.src = u; }); }
+$('lb').addEventListener('click', () => { $('lb').hidden = true; }); document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lb').hidden = true; });
+let last = '';
+async function load() { try { const r = await fetch('api/livre'); if (!r.ok) return; const l = await r.json(), sig = JSON.stringify(l); if (sig !== last) { last = sig; draw(l); } } catch {} }
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); const m = $('msg'); m.className = 'msg'; m.textContent = '';
+  const nom = $('nom').value.trim(), message = $('mot').value.trim();
+  if (nom.length >= 2 && message.length < 2 && !picked.length) { m.classList.add('bad'); m.textContent = 'Écrivez quelques mots ou ajoutez une photo.'; return; }
+  if (nom.length < 2) { m.classList.add('bad'); m.textContent = 'Merci d\'indiquer votre nom.'; return; }
+  const btn = $('send'); btn.disabled = true;
+  try {
+    const medias = [];
+    for (const f of picked) { m.textContent = 'Envoi de ' + (medias.length + 1) + ' / ' + picked.length + '…';
+      const body = f.type.startsWith('image/') ? await shrink(f) : f;
+      const u = await fetch('api/livre/media', { method: 'POST', headers: { 'Content-Type': body.type }, body }); const j = await u.json().catch(() => ({}));
+      if (!u.ok) { m.className = 'msg bad'; m.textContent = j.error || 'Un fichier n\'a pas pu être envoyé.'; btn.disabled = false; return; } medias.push(j.url); }
+    const r = await fetch('api/livre', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nom, message, medias }) });
+    if (!r.ok) throw 0; $('mot').value = ''; picked = []; showPrev(); m.textContent = ''; m.classList.add('ok'); m.textContent = 'Merci, votre mot a été ajouté au livre d\'or.'; await load(); wall.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  } catch { m.classList.add('bad'); m.textContent = 'L\'envoi n\'a pas abouti. Réessayez dans un instant.'; }
+  btn.disabled = false;
+});
+load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script></body></html>

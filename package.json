@@ -1,0 +1,11 @@
+{
+  "name": "invitation-anais-franck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Invitation de mariage web Anaïs & Franck (16/01/2027) avec RSVP et page de suivi. Réalisé par Yook Africa.",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,13 @@
+services:
+  invitation-anais-franck:
+    build: .
+    container_name: invitation-anais-franck
+    restart: unless-stopped
+    environment:
+      - ADMIN_CODE=${ADMIN_CODE:?Définir ADMIN_CODE dans .env}
+    volumes:
+      - ./data:/data
+    networks: [web]
+networks:
+  web:
+    external: true

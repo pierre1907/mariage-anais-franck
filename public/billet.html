@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Votre place · Anaïs &amp; Franck</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#0a3328;color:#fbf1ec;font:17px/1.5 Jost,system-ui,sans-serif;font-weight:300;text-align:center}
+.c{width:min(420px,100%);background:#fbf1ec;color:#0a3328;border-radius:28px;padding:36px 24px;border:1px solid #c9965f;box-shadow:0 30px 60px -30px #000}
+.s{font:400 44px "Pinyon Script",cursive;color:#c9965f;margin:0}.k{letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#8a5f35}
+h1{font:600 36px/1.1 "Cormorant Garamond",serif;margin:10px 0 4px;overflow-wrap:anywhere}.p{margin:22px 0 6px;padding:18px;border-radius:18px;background:#0a3328;color:#e8c39a}
+.p b{display:block;font:600 34px/1.2 "Cormorant Garamond",serif;overflow-wrap:anywhere}.b1,.b2{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:12px;border-radius:16px;border:1px solid #0a3328;font:500 17px Jost,sans-serif;text-decoration:none;cursor:pointer}.b1{background:#1f7a5c;border-color:#1f7a5c;color:#fff}.b2{background:#fff;color:#0a3328}
+.p small{color:#fbf1ec;opacity:.8}
+</style></head><body><main class="c" aria-live="polite"><p class="s">Anaïs &amp; Franck</p><div class="k">Samedi 16 janvier 2027</div><div id="o"><p>Chargement…</p></div></main>
+<script>
+const o=document.getElementById('o'),id=new URLSearchParams(location.search).get('id')||'';
+const KEY=localStorage.getItem('afAccueil')||'';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// Mode accueil : si ce téléphone a ouvert le lien d'accueil, le scan avec l'appareil photo affiche la fiche de contrôle
+const staff=KEY?fetch('api/accueil/invite?id='+encodeURIComponent(id),{headers:{'x-accueil':KEY}}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+staff.then(g=>{ if(!g) return pub();
+ o.textContent='';document.querySelector('.c').style.background='#fbf1ec';
+ const COTE={anais:'Anaïs',franck:'Franck','les-deux':'Les deux'},LIEN={famille:'famille',ami:'ami(e)',collegue:'collègue',autre:'autre'};
+ o.append(el('h1','',g.nom),el('p','',(g.nombre>1?g.nombre+' personnes':'1 personne')+' · '+(COTE[g.cote]||'')+(LIEN[g.lien]?' · '+LIEN[g.lien]:'')));
+ const p=el('div','p');p.append(el('small','','Table'),el('b','',g.place||'Pas encore attribuée'));o.append(p);
+ const st=el('p','',g.arrive?'Déjà enregistré à '+(g.arriveA?new Date(g.arriveA).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'tout à l\'heure'):'');o.append(st);
+ const btn=el('button','b1',g.arrive?'Annuler l\'arrivée':'Valider l\'arrivée');btn.onclick=async()=>{btn.disabled=true;const r=await fetch('api/accueil/arrive',{method:'POST',headers:{'x-accueil':KEY,'Content-Type':'application/json'},body:JSON.stringify({id:g.id,arrive:!g.arrive})});if(r.ok){const u=await r.json();Object.assign(g,u);btn.textContent=g.arrive?'Annuler l\'arrivée':'Valider l\'arrivée';st.textContent=g.arrive?'Arrivée enregistrée ✓':'Arrivée annulée';}btn.disabled=false};
+ const nx=el('a','b2','Scanner un autre code / liste');nx.href='accueil';o.append(btn,nx);
+});
+function pub(){fetch('api/billet?id='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ o.textContent='';const h=document.createElement('h1');h.textContent=d.nom;o.append(h);
+ const p=document.createElement('div');p.className='p';const b=document.createElement('b');b.textContent=d.place||'Table communiquée à l\'entrée';const sm=document.createElement('small');sm.textContent=d.place?'Votre table':'Vous êtes attendu(e) avec joie';p.append(sm,b);o.append(p);
+}).catch(()=>{o.textContent='Invitation introuvable. Vérifiez votre code QR ou contactez les organisateurs.'});}
+</script></body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livre d'or numérique · Anaïs &amp; Franck</title><meta name="theme-color" content="#0a3328">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0a3328;--rose:#f3d6cc;--blush:#fbf1ec;--gold:#c9965f;--gold2:#e8c39a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--em);color:var(--blush);font:17px/1.5 Jost,system-ui,sans-serif;font-weight:300;overflow:hidden}
+.book{display:flex;height:100svh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none}.book::-webkit-scrollbar{display:none}
+.pg{flex:none;width:100vw;height:100svh;scroll-snap-align:start;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(70px + env(safe-area-inset-bottom))}
+.cover{background:radial-gradient(120% 90% at 50% 20%,#14604a 0,var(--em) 70%);text-align:center}
+.frame{width:min(520px,100%);max-height:100%;border:1px solid var(--gold);border-radius:22px;padding:clamp(24px,6vw,44px) clamp(18px,5vw,36px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
+.frame::before{content:"";position:absolute;inset:7px;border:1px solid #c9965f66;border-radius:16px;pointer-events:none}
+.k{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+.s{font:400 clamp(56px,17vw,96px)/1.05 "Pinyon Script",cursive;color:var(--gold2)}
+.cover h1{font:italic 500 clamp(26px,7vw,36px)/1.2 "Cormorant Garamond",serif;margin:0}
+.hint{color:var(--rose);font-size:14px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 24px;border-radius:999px;border:1px solid var(--gold);background:var(--gold2);color:var(--em);font:500 14px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;margin:4px}
+.btn.g{background:transparent;color:var(--gold2)}
+.paper{background:var(--blush);color:var(--em);width:min(520px,100%);max-height:100%;border-radius:22px;padding:clamp(22px,5vw,36px);border:1px solid var(--gold);box-shadow:0 26px 50px -30px #000;display:flex;flex-direction:column;gap:12px;overflow:auto;position:relative}
+.paper::before{content:"\201C";font:600 70px/0.6 "Cormorant Garamond",serif;color:var(--gold);opacity:.6;height:28px}
+.ph{display:grid;gap:6px;grid-template-columns:1fr 1fr}.ph.one{grid-template-columns:1fr}
+.ph img,.ph video{width:100%;max-height:34svh;object-fit:cover;border-radius:12px;display:block;background:#000}.ph.one img,.ph video{max-height:40svh}
+.paper p{margin:0;font:italic 500 clamp(19px,5vw,24px)/1.45 "Cormorant Garamond",serif;white-space:pre-line;overflow-wrap:anywhere}
+.paper .by{border-top:1px solid #c9965f80;padding-top:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}.paper .by b{font-weight:500}.paper .by span{color:#8a5f35;font-size:13px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0a3328f0 40%);z-index:5}
+.nav button{width:50px;height:50px;border-radius:50%;border:1px solid var(--gold);background:var(--em);color:var(--gold2);font-size:22px;cursor:pointer}
+.nav span{min-width:90px;text-align:center;color:var(--gold2);font-size:14px;letter-spacing:.08em}
+.top{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:6}.top a{color:var(--gold2);font-size:13px;text-decoration:none;padding:12px 10px;display:inline-block}
+.end{text-align:center}
+#msg{min-height:1.3em;margin-top:6px;color:var(--rose);font-size:14px}
+@media (prefers-reduced-motion:reduce){.book{scroll-behavior:auto}}
+</style></head><body>
+<div class="top"><a href="livre-d-or">Livre d'or</a><a href="album">Album</a></div>
+<div class="book" id="book" tabindex="0" aria-label="Livre d'or numérique"></div>
+<div class="nav"><button id="pv" type="button" aria-label="Page précédente">‹</button><span id="pos"></span><button id="nx" type="button" aria-label="Page suivante">›</button></div>
+<script src="vendor/qrcode.js"></script>
+<script>
+const $ = id => document.getElementById(id), book = $('book'), OK = /^livre-media\/[a-f0-9]{16}\.\w+$/;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const fmt = iso => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+let entries = [];
+function pageOf(cls, inner) { const p = el('section', 'pg ' + (cls || '')); p.append(inner); book.append(p); return p; }
+function build() {
+  book.textContent = '';
+  const f = el('div', 'frame'); f.append(el('div', 'k', 'Livre d\'or'), el('div', 's', 'Anaïs & Franck'), el('h1', '', 'Vos mots d\'or, pour toujours'), el('div', 'k', 'Samedi 16 janvier 2027'));
+  const a = el('div', ''); const dl = el('button', 'btn', 'Télécharger le PDF'); dl.type = 'button'; dl.onclick = () => makePdf(dl); const st = el('div', ''); st.id = 'msg'; st.setAttribute('role', 'status');
+  a.append(dl, st); f.append(a, el('div', 'hint', 'Faites glisser pour tourner les pages →')); pageOf('cover', f);
+  for (const e of entries) {
+    const p = el('article', 'paper'); const ms = (e.medias || []).filter(m => OK.test(m.url));
+    if (e.message) p.append(el('p', '', e.message));
+    if (ms.length) { const g = el('div', 'ph' + (ms.length === 1 ? ' one' : '')); for (const m of ms) { if (m.type === 'video') { const v = el('video'); v.src = m.url; v.controls = true; v.preload = 'metadata'; v.playsInline = true; g.append(v); } else { const im = el('img'); im.src = m.url; im.loading = 'lazy'; im.alt = 'Photo de ' + e.nom; g.append(im); } } p.append(g); }
+    const by = el('div', 'by'); by.append(el('b', '', e.nom), el('span', '', fmt(e.date))); p.append(by); pageOf('', p);
+  }
+  const en = el('div', 'frame end'); en.append(el('div', 's', 'Merci'), el('p', '', 'Merci à chacun de vous d\'avoir fait de ce jour un souvenir inoubliable.')); en.lastChild.style.cssText = 'font:italic 500 22px "Cormorant Garamond",serif;margin:0'; en.append(el('div', 'k', 'Anaïs & Franck')); pageOf('cover', en);
+  upd();
+}
+const pages = () => book.children.length, idx = () => Math.round(book.scrollLeft / book.clientWidth);
+function go(i) { book.scrollTo({ left: Math.max(0, Math.min(pages() - 1, i)) * book.clientWidth, behavior: reduce ? 'auto' : 'smooth' }); }
+function upd() { $('pos').textContent = pages() > 1 ? (idx() + 1) + ' / ' + pages() : ''; }
+book.addEventListener('scroll', () => { clearTimeout(upd.t); upd.t = setTimeout(upd, 60); });
+$('pv').onclick = () => go(idx() - 1); $('nx').onclick = () => go(idx() + 1);
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(idx() + 1); if (e.key === 'ArrowLeft') go(idx() - 1); });
+fetch('api/livre').then(r => r.json()).then(l => { entries = l.slice().reverse(); build(); }).catch(() => build());
+
+/* ===== PDF : couverture, une page par mot (photos intégrées), vidéos par lien + code QR, page de fin ===== */
+const W1252 = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136, '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155, 'œ': 156, 'ž': 158, 'Ÿ': 159 };
+const wc = ch => { const c = ch.charCodeAt(0); return c < 256 ? c : (W1252[ch] || 0); };
+const clean = s => { let o = ''; for (const ch of String(s).replace(/[  ]/g, ' ').replace(/[\r\t]/g, ' ')) { const c = wc(ch); if (ch === '\n') o += '\n'; else if (c >= 32) o += ch; } return o; };
+const esc = s => { let o = ''; for (const ch of s) { const c = wc(ch); o += (c === 40 || c === 41 || c === 92) ? '\\' + String.fromCharCode(c) : String.fromCharCode(c); } return o; };
+// largeurs Times-Roman (1/1000 em) ASCII 32..126, pour Times-Italic à très peu près
+const TW = [250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541];
+const tw = (s, z) => { let w = 0; for (const ch of s) { const c = ch.normalize('NFD').charCodeAt(0); w += (c >= 32 && c <= 126 ? TW[c - 32] : 500); } return w * z / 1000; };
+function wrap(text, width, z) { const out = []; for (const para of clean(text).split('\n')) { let line = ''; for (let w of para.split(/\s+/)) { if (!w) continue; while (tw(w, z) > width) { let k = w.length; while (k > 1 && tw(w.slice(0, k), z) > width) k--; if (line) { out.push(line); line = ''; } out.push(w.slice(0, k)); w = w.slice(k); } const t = line ? line + ' ' + w : w; if (tw(t, z) <= width) line = t; else { out.push(line); line = w; } } out.push(line); } return out; }
+const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+async function jpegOf(url) { const im = await loadImg(url), k = Math.min(1, 1300 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .85)); return { w: c.width, h: c.height, bytes: new Uint8Array(await b.arrayBuffer()) }; }
+async function makePdf(btn) {
+  const msg = $('msg'); btn.disabled = true; const PW = 595, PH = 842, enc = new TextEncoder();
+  try {
+    const imgs = []; // {w,h,bytes}
+    const jobs = []; entries.forEach(e => (e.medias || []).forEach(m => { if (m.type !== 'video' && OK.test(m.url)) jobs.push([e, m]); }));
+    let n = 0; for (const [e, m] of jobs) { msg.textContent = 'Préparation des photos ' + (++n) + ' / ' + jobs.length + '…'; try { m.pdf = imgs.length; imgs.push(await jpegOf(m.url)); } catch { m.pdf = -1; } }
+    msg.textContent = 'Création du PDF…';
+    const GOLD = '0.788 0.588 0.373', EM = '0.039 0.2 0.157', IV = '0.984 0.945 0.925';
+    const pages = [], uses = [];
+    const T = (x, y, t, f, z, col, al) => { t = clean(t).replace(/\n/g, ' '); const w = tw(t, z) * ({ F1: 1.12, F2: 1.2 }[f] || 1); const X = al === 'c' ? x - w / 2 : x; return `BT /${f} ${z} Tf ${col} rg 1 0 0 1 ${X.toFixed(1)} ${y.toFixed(1)} Tm (${esc(t)}) Tj ET\n`; };
+    const rect = (x, y, w, h, col, stroke) => stroke ? `${col} RG 0.8 w ${x} ${y} ${w} ${h} re S\n` : `${col} rg ${x} ${y} ${w} ${h} re f\n`;
+    const frame = (c) => rect(28, 28, PW - 56, PH - 56, GOLD, true) + rect(36, 36, PW - 72, PH - 72, GOLD, true);
+    const diamond = (cx, cy, r) => `${GOLD} rg ${cx} ${cy + r} m ${cx + r} ${cy} l ${cx} ${cy - r} l ${cx - r} ${cy} l f\n`;
+    const qrDraw = (text, x, y, size) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const nn = q.getModuleCount(), u = size / nn; let s = '1 1 1 rg ' + (x - 6) + ' ' + (y - 6) + ' ' + (size + 12) + ' ' + (size + 12) + ' re f\n0 0 0 rg\n'; for (let r = 0; r < nn; r++) for (let c = 0; c < nn; c++) if (q.isDark(r, c)) s += `${(x + c * u).toFixed(2)} ${(y + size - (r + 1) * u).toFixed(2)} ${u.toFixed(2)} ${u.toFixed(2)} re f\n`; return s; };
+    // couverture
+    pages.push({ c: rect(0, 0, PW, PH, EM) + frame() + T(PW / 2, 640, 'LIVRE D\'OR', 'F1', 13, '0.91 0.765 0.604', 'c') + T(PW / 2, 560, 'Anaïs & Franck', 'F5', 54, '0.91 0.765 0.604', 'c') + diamond(PW / 2, 520, 5) + T(PW / 2, 470, 'Vos mots d\'or, pour toujours', 'F3', 20, '0.984 0.945 0.925', 'c') + T(PW / 2, 150, 'SAMEDI 16 JANVIER 2027', 'F1', 12, '0.91 0.765 0.604', 'c'), u: [] });
+    for (const e of entries) {
+      const ph = (e.medias || []).filter(m => m.type !== 'video' && m.pdf >= 0 && m.pdf != null), vids = (e.medias || []).filter(m => m.type === 'video');
+      let c = rect(0, 0, PW, PH, IV) + frame(), u = [], top = PH - 90;
+      const area = { x: 70, w: PW - 140 };
+      if (ph.length) { const cols = ph.length === 1 ? 1 : 2, rows = Math.ceil(ph.length / cols), gap = 10, H = vids.length ? 250 : (e.message ? 330 : 520), cw = (area.w - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows;
+        const rowH = []; ph.forEach((m, i) => { const im = imgs[m.pdf], k = Math.min(cw / im.w, ch / im.h), r = Math.floor(i / cols); rowH[r] = Math.max(rowH[r] || 0, im.h * k); }); const rowTop = r => { let t = 0; for (let j = 0; j < r; j++) t += rowH[j] + gap; return t; };
+        ph.forEach((m, i) => { const im = imgs[m.pdf], r = Math.floor(i / cols), cc = i % cols, k = Math.min(cw / im.w, ch / im.h), w = im.w * k, h = im.h * k, x0 = area.x + cc * (cw + gap) + (cw - w) / 2, y0 = top - rowTop(r) - h; c += `q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x0.toFixed(1)} ${y0.toFixed(1)} cm /I${m.pdf} Do Q\n`; u.push(m.pdf); });
+        const rh = []; ph.forEach((m, i) => { const im = imgs[m.pdf], k = Math.min(cw / im.w, ch / im.h), r = Math.floor(i / cols); rh[r] = Math.max(rh[r] || 0, im.h * k); });
+        top -= rh.reduce((a, b) => a + b, 0) + gap * (rows - 1) + 30; }
+      if (e.message) { const z = ph.length ? 15 : 20, lh = z * 1.45, lines = wrap(e.message, area.w - 10, z); const maxL = Math.floor((top - 160) / lh); const L = lines.slice(0, Math.max(3, maxL)); if (lines.length > L.length) L[L.length - 1] += '…';
+        let y = ph.length || vids.length ? top : PH / 2 + (L.length * lh) / 2 + 20; if (!ph.length && !vids.length) c += T(PW / 2, y + 44, '“', 'F4', 60, '0.788 0.588 0.373', 'c'); L.forEach((l, i) => c += T(PW / 2, y - i * lh, l, 'F3', z, EM, 'c')); top = y - L.length * lh - 10; }
+      vids.slice(0, 1).forEach(m => { const link = location.origin + '/' + m.url, y0 = Math.max(150, top - 130); c += rect(area.x, y0, area.w, 120, GOLD, true) + qrDraw(link, area.x + 14, y0 + 14, 92) + T(area.x + 128, y0 + 84, 'Vidéo de ' + e.nom, 'F2', 13, EM) + T(area.x + 128, y0 + 64, 'Scannez le code ou ouvrez le lien :', 'F1', 10, '0.35 0.3 0.28') + T(area.x + 128, y0 + 48, location.host, 'F1', 10, EM) + T(area.x + 128, y0 + 34, '/' + m.url, 'F1', 8, '0.35 0.3 0.28'); });
+      c += diamond(PW / 2, 118, 4) + T(PW / 2, 86, e.nom, 'F2', 14, EM, 'c') + T(PW / 2, 68, fmt(e.date), 'F1', 10, '0.54 0.37 0.21', 'c');
+      pages.push({ c, u });
+    }
+    pages.push({ c: rect(0, 0, PW, PH, EM) + frame() + T(PW / 2, 470, 'Merci', 'F5', 64, '0.91 0.765 0.604', 'c') + T(PW / 2, 410, 'à chacun de vous d\'avoir fait de ce jour', 'F3', 18, '0.984 0.945 0.925', 'c') + T(PW / 2, 386, 'un souvenir inoubliable.', 'F3', 18, '0.984 0.945 0.925', 'c') + T(PW / 2, 200, 'ANAÏS & FRANCK', 'F1', 13, '0.91 0.765 0.604', 'c'), u: [] });
+    // assemblage binaire
+    const chunks = []; let len = 0, offs = []; const put = d => { const b = typeof d === 'string' ? Uint8Array.from(d, ch => ch.charCodeAt(0) & 255) : d; chunks.push(b); len += b.length; };
+    const fonts = ['Helvetica', 'Helvetica-Bold', 'Times-Italic', 'Times-Bold', 'Times-BoldItalic'];
+    const nFont = fonts.length, firstImg = 3 + nFont, firstPage = firstImg + imgs.length; // objets : 1 catalogue, 2 pages, 3.. polices, puis images, puis (contenu, page)
+    const total = firstPage - 1 + pages.length * 2;
+    const obj = (i, body) => { offs[i] = len; put(`${i} 0 obj\n`); put(body); put('\nendobj\n'); };
+    put('%PDF-1.4\n%âãÏÓ\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => (firstPage + i * 2 + 1) + ' 0 R').join(' ')}] /Count ${pages.length} >>`);
+    fonts.forEach((f, i) => obj(3 + i, `<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
+    imgs.forEach((im, i) => { const id = firstImg + i; offs[id] = len; put(`${id} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`); put(im.bytes); put('\nendstream\nendobj\n'); });
+    const fres = '/F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R';
+    pages.forEach((p, i) => { const cid = firstPage + i * 2, pid = cid + 1, body = Uint8Array.from(p.c, ch => ch.charCodeAt(0) & 255); offs[cid] = len; put(`${cid} 0 obj\n<< /Length ${body.length} >>\nstream\n`); put(body); put('\nendstream\nendobj\n');
+      const xo = [...new Set(p.u)].map(k => `/I${k} ${firstImg + k} 0 R`).join(' '); obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << ${fres} >>${xo ? ' /XObject << ' + xo + ' >>' : ''} >> /Contents ${cid} 0 R >>`); });
+    const xr = len; put(`xref\n0 ${total + 1}\n0000000000 65535 f \n`); for (let i = 1; i <= total; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n'); put(`trailer\n<< /Size ${total + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'application/pdf' })); a.download = 'livre-d-or-anais-franck.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    msg.textContent = 'PDF téléchargé (' + pages.length + ' pages).';
+  } catch (err) { console.error(err); msg.textContent = 'Impossible de créer le PDF. Réessayez.'; }
+  btn.disabled = false;
+}
+</script></body></html>

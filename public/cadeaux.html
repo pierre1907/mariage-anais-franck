@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Liste de cadeaux · Anaïs &amp; Franck</title><meta name="theme-color" content="#0a3328"><base href="/">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--em:#0a3328;--em3:#1f7a5c;--rose:#f3d6cc;--blush:#fbf1ec;--gold:#c9965f;--gold2:#e8c39a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--em);color:var(--blush);font:17px/1.5 Jost,system-ui,sans-serif;font-weight:300;overflow-x:hidden}
+header{text-align:center;padding:calc(48px + env(safe-area-inset-top)) 20px 24px;background:radial-gradient(120% 90% at 50% 0,#14604a 0,var(--em) 70%)}
+.k{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+.s{font:400 clamp(48px,14vw,80px)/1.1 "Pinyon Script",cursive;color:var(--gold2);margin:6px 0 0}
+h1{font:italic 500 clamp(24px,6vw,34px)/1.2 "Cormorant Garamond",serif;margin:4px 0 0}
+.sub{max-width:560px;margin:12px auto 0;color:var(--rose)}
+main{max-width:860px;margin:0 auto;padding:10px 14px calc(70px + env(safe-area-inset-bottom))}
+.store{background:var(--blush);color:var(--em);border-radius:24px;padding:22px 20px;margin:0 0 20px;border:1px solid var(--gold);box-shadow:0 24px 44px -30px #000}
+.store h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0}
+.store .info{margin:6px 0 14px;color:#5a4a43;font-size:15px}.store .info a{color:var(--em3);font-weight:500}
+.it{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #e9d5c6;flex-wrap:wrap}
+.it .t{flex:1 1 200px;overflow-wrap:anywhere}.it .t b{font-weight:500;font-size:18px}.it .t small{display:block;color:#7a6a62}
+.pr{font:600 20px "Cormorant Garamond",serif;color:#8a5f35;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 22px;border-radius:999px;border:1px solid var(--em);background:var(--em);color:var(--blush);font:500 14px Jost,sans-serif;letter-spacing:.08em;cursor:pointer;text-decoration:none}
+.btn.g{background:transparent;color:var(--em)}.btn:disabled{opacity:.6}
+.off{opacity:.55}.off .t b{text-decoration:line-through}.tag{display:inline-block;padding:3px 12px;border-radius:999px;background:#e9d5c6;color:#6b4a1c;font-size:13px}
+.form{width:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.form input{flex:1 1 180px;font:16px Jost,sans-serif;padding:12px;border:1px solid #dcc9bf;border-radius:12px}
+.ok{width:100%;background:#e6f3ec;color:#0f5a3f;border-radius:14px;padding:12px 14px;margin-top:8px}.ok b{font:600 26px "Cormorant Garamond",serif;letter-spacing:.1em}
+.err{width:100%;color:#a3342b;margin-top:6px}
+.mine{background:#0f4a39;border:1px solid var(--gold);border-radius:20px;padding:16px;margin-bottom:20px}.mine h3{margin:0 0 8px;font:600 22px "Cormorant Garamond",serif;color:var(--gold2)}
+.mine .r{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #ffffff22;flex-wrap:wrap}.mine .btn{background:transparent;color:var(--gold2);border-color:var(--gold)}
+.empty{text-align:center;color:var(--rose);padding:30px 0;font:italic 500 22px "Cormorant Garamond",serif}
+.store .empty{color:#6b4a1c;padding:12px 0;font-size:19px}
+.back{text-align:center;margin-top:24px}.back a{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2);text-decoration:none;margin:4px}
+@media print{body{background:#fff;color:#000}header{background:#fff}.s,.k,h1,.sub{color:#000}.store{box-shadow:none}.btn,.back,.form,.mine{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><div class="k" id="kick">Liste de cadeaux</div><div class="s">Anaïs &amp; Franck</div><h1 id="ttl">Vos idées de cadeaux</h1>
+<p class="sub" id="sub">Choisissez un cadeau, réservez-le ici, puis rendez-vous dans le magasin indiqué : personne n'offrira deux fois le même.</p></header>
+<main><div id="mine"></div><div id="list"><p class="empty">Chargement…</p></div>
+<div class="back"><a href="./">← Invitation</a></div></main>
+<script>
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const slug = decodeURIComponent((location.pathname.match(/^\/cadeaux\/([^\/]+)/) || [])[1] || '');
+let mine = {}; try { mine = JSON.parse(localStorage.getItem('afGifts') || '{}'); } catch {}
+const saveMine = () => localStorage.setItem('afGifts', JSON.stringify(mine));
+let data = { stores: [] };
+async function load() { try { const r = await fetch('/api/cadeaux', { cache: 'no-store' }); if (r.ok) data = await r.json(); } catch {} draw(); }
+function drawMine() {
+  const box = $('mine'); box.textContent = ''; const ids = Object.keys(mine).filter(id => data.stores.some(s => s.items.some(i => i.id === id && i.status !== 'dispo'))); if (!ids.length || slug) return;
+  const d = el('div', 'mine'); d.append(el('h3', '', 'Mes cadeaux réservés'));
+  for (const id of ids) { const m = mine[id], r = el('div', 'r'); const t = el('div'); const sm = el('small', '', m.store + ' · code ' + m.code); sm.style.display = 'block'; t.append(el('b', '', m.title), sm);
+    const b = el('button', 'btn', 'Annuler'); b.type = 'button'; b.onclick = async () => { b.disabled = true; const x = await fetch('/api/cadeaux/annuler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, code: m.code }) }); if (x.ok) { delete mine[id]; saveMine(); } await load(); };
+    r.append(t, b); d.append(r); }
+  box.append(d);
+}
+function draw() {
+  drawMine();
+  const stores = slug ? data.stores.filter(s => s.slug === slug) : data.stores, box = $('list'); box.textContent = '';
+  if (slug) { const s = stores[0]; if (s) { $('kick').textContent = 'Liste de cadeaux · ' + s.name; $('ttl').textContent = 'Cadeaux encore disponibles'; $('sub').textContent = 'Voici les cadeaux choisis par les mariés qui se trouvent dans ce magasin. Les cadeaux déjà réservés ne sont plus proposés.'; document.title = 'Cadeaux · ' + s.name; } }
+  if (!stores.length) { box.append(el('p', 'empty', slug ? 'Ce magasin n\'existe pas ou n\'a plus de cadeaux.' : 'La liste de cadeaux sera bientôt disponible.')); return; }
+  for (const s of stores) {
+    const c = el('section', 'store'); c.append(el('h2', '', s.name));
+    const info = el('div', 'info'); info.append(document.createTextNode([s.address, s.phone].filter(Boolean).join(' · '))); if (/^https:\/\//.test(s.maps)) { const a = el('a', '', ' Itinéraire →'); a.href = s.maps; a.target = '_blank'; a.rel = 'noopener'; info.append(a); }
+    if (!slug) { const a = el('a', '', ' · Page du magasin'); a.href = '/cadeaux/' + encodeURIComponent(s.slug); info.append(a); } c.append(info);
+    const dispo = s.items.filter(i => i.status === 'dispo'); const items = slug ? dispo : s.items;
+    if (!items.length) c.append(el('p', 'empty', slug ? 'Tous les cadeaux de ce magasin sont réservés. Merci !' : 'Aucun cadeau pour le moment.'));
+    for (const i of items) {
+      const r = el('div', 'it' + (i.status === 'dispo' ? '' : ' off')), t = el('div', 't'); t.append(el('b', '', i.title)); if (i.desc) t.append(el('small', '', i.desc)); r.append(t);
+      if (i.price) r.append(el('span', 'pr', i.price));
+      if (i.status !== 'dispo') r.append(el('span', 'tag', 'Déjà réservé'));
+      else if (!slug) { const b = el('button', 'btn', 'Je l\'offre'); b.type = 'button'; b.onclick = () => form(r, i, s, b); r.append(b); }
+      c.append(r);
+    }
+    box.append(c);
+  }
+}
+function form(row, i, s, btn) {
+  btn.hidden = true; const f = el('div', 'form'); const inp = el('input'); inp.placeholder = 'Votre nom'; inp.maxLength = 80; inp.autocomplete = 'name'; inp.setAttribute('aria-label', 'Votre nom'); try { inp.value = localStorage.getItem('afNom') || ''; } catch {}
+  const ok = el('button', 'btn', 'Réserver'); ok.type = 'button'; const no = el('button', 'btn g', 'Annuler'); no.type = 'button'; const er = el('div', 'err'); er.setAttribute('role', 'alert');
+  no.onclick = () => { f.remove(); btn.hidden = false; };
+  ok.onclick = async () => { er.textContent = ''; const nom = inp.value.trim(); if (nom.length < 2) { er.textContent = 'Indiquez votre nom.'; return; } ok.disabled = true;
+    try { const r = await fetch('/api/cadeaux/reserver', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: i.id, nom }) }); const d = await r.json().catch(() => ({}));
+      if (r.status === 409) { er.textContent = 'Ce cadeau vient d\'être réservé par quelqu\'un d\'autre.'; await load(); return; } if (!r.ok) throw 0;
+      try { localStorage.setItem('afNom', nom); } catch {} mine[i.id] = { code: d.code, title: i.title, store: s.name }; saveMine();
+      f.textContent = ''; const o = el('div', 'ok'); o.append(el('div', '', 'Merci ' + nom + ' ! Votre cadeau est réservé : ' + i.title + '.'), el('div', '', 'Code : '), el('div', '', 'Rendez-vous chez ' + s.name + (s.address ? ' (' + s.address + ')' : '') + ' pour l\'acheter et gardez ce code.')); o.children[1].append(el('b', '', d.code)); f.append(o); setTimeout(load, 6000);
+    } catch { er.textContent = 'Réservation impossible, réessayez.'; ok.disabled = false; } };
+  f.append(inp, ok, no, er); row.append(f); inp.focus();
+}
+load(); setInterval(() => { if (!document.hidden && !document.querySelector('.form')) load(); }, 30000);
+</script></body></html>
